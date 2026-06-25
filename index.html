@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-DSI pour PME - Présentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">Mini-DSI PME</div>
+        <div class="nav-links">
+            <button class="nav-btn active" data-slide="0">Accueil</button>
+            <button class="nav-btn" data-slide="1">Active Directory</button>
+            <button class="nav-btn" data-slide="2">Serveur Linux</button>
+            <button class="nav-btn" data-slide="3">Sécurité</button>
+            <button class="nav-btn" data-slide="4">Sauvegarde</button>
+        </div>
+    </nav>
+
+    <!-- Container des slides -->
+    <div class="slides-container">
+        
+        <!-- Slide 0: Accueil -->
+        <div class="slide active" id="slide-0">
+            <div class="slide-content">
+                <h1 class="main-title">Mini-DSI pour PME</h1>
+                <p class="subtitle">Déploiement d'un socle IT complet, sécurisé et documenté</p>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Contexte</h3>
+                        <p>PME de 30 personnes nécessitant un environnement de travail professionnel</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Objectif</h3>
+                        <p>Fournir une infrastructure complète avec AD, partages, sécurité et sauvegardes</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Technologies</h3>
+                        <ul>
+                            <li>Windows Server 2022</li>
+                            <li>Ubuntu Server 22.04</li>
+                            <li>PowerShell</li>
+                            <li>Samba, SSH, rsync</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="architecture-preview">
+                    <h3>Architecture Globale</h3>
+                    <div class="arch-diagram">
+                        <div class="arch-item">
+                            <div class="arch-title">DC Windows</div>
+                            <div class="arch-ip">10.1.101.240</div>
+                        </div>
+                        <div class="arch-arrow"></div>
+                        <div class="arch-item">
+                            <div class="arch-title">SRV-LINUX</div>
+                            <div class="arch-ip">10.1.101.21</div>
+                        </div>
+                        <div class="arch-arrow"></div>
+                        <div class="arch-item">
+                            <div class="arch-title">SRV-BACKUP</div>
+                            <div class="arch-ip">192.168.1.30</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 1: Active Directory -->
+        <div class="slide" id="slide-1">
+            <div class="slide-content">
+                <h2>Personne 1 - Active Directory & Infrastructure</h2>
+                <p class="role-badge">Rôle : Cœur du réseau et domaine</p>
+
+                <div class="content-sections">
+                    <div class="section">
+                        <h3>Installation DC01</h3>
+                        <ul>
+                            <li>Windows Server 2022 (Desktop Experience)</li>
+                            <li>Rôles : AD DS, DNS, DHCP</li>
+                            <li>Domaine : <strong>pme.local</strong> (NetBIOS : PME)</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">PowerShell - Installation des rôles</div>
+                            <pre><code>Install-WindowsFeature AD-Domain-Services, DNS, DHCP
+Install-ADDSForest -DomainName "pme.local" -DomainNetbiosName "PME"</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Structure Active Directory</h3>
+                        <ul>
+                            <li>3 OU créées : Direction, Tech, Commercial</li>
+                            <li>Groupes : GRP_Direction, GRP_Tech, GRP_Commercial</li>
+                            <li>15 utilisateurs via script PowerShell</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Création des OU</div>
+                            <pre><code>New-ADOrganizationalUnit -Name "Direction" -Path "DC=pme,DC=local"
+New-ADOrganizationalUnit -Name "Tech" -Path "DC=pme,DC=local"
+New-ADOrganizationalUnit -Name "Commercial" -Path "DC=pme,DC=local"</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Réseau & Connectivité</h3>
+                        <ul>
+                            <li>Réseau : 10.1.101.0/24</li>
+                            <li>IP statique DC : 10.1.101.240</li>
+                            <li>DHCP : étendue 10.1.101.245-249</li>
+                            <li>RDP et DNS fonctionnels</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Serveur Linux -->
+        <div class="slide" id="slide-2">
+            <div class="slide-content">
+                <h2>Personne 2 - Serveur Linux & Partages Fichiers</h2>
+                <p class="role-badge">Rôle : Interopérabilité et stockage</p>
+
+                <div class="content-sections">
+                    <div class="section">
+                        <h3>Mise en place SRV-LINUX</h3>
+                        <ul>
+                            <li>Ubuntu Server 22.04 (2 Go RAM, 40 Go disque)</li>
+                            <li>IP fixe : 10.1.101.21</li>
+                            <li>Sécurité : SSH par clé uniquement</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Configuration SSH sécurisée</div>
+                            <pre><code># /etc/ssh/sshd_config
+PasswordAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Intégration au domaine</h3>
+                        <ul>
+                            <li>Installation : Samba, Winbind, Kerberos, Realmd</li>
+                            <li>Jointure réussie au domaine pme.local</li>
+                            <li>Authentification centralisée via AD</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Jointure au domaine</div>
+                            <pre><code>sudo apt install samba winbind krb5-user realmd
+sudo realm join --user=Administrator pme.local</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Gestion des partages SMB</h3>
+                        <ul>
+                            <li>4 dossiers : Direction, Tech, Commercial, Commun</li>
+                            <li>Permissions différenciées par groupe</li>
+                            <li>Tests de montage depuis postes Windows validés</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Configuration Samba (smb.conf)</div>
+                            <pre><code>[Direction]
+   path = /srv/samba/direction
+   valid users = @GRP_Direction
+   read only = no
+   create mask = 0770</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Sécurité -->
+        <div class="slide" id="slide-3">
+            <div class="slide-content">
+                <h2>Personne 3 - Sécurité & Automatisation</h2>
+                <p class="role-badge">Rôle : Sécurité, politiques et déploiement</p>
+
+                <div class="content-sections">
+                    <div class="section">
+                        <h3>Automatisation PowerShell</h3>
+                        <ul>
+                            <li><strong>create_users.ps1</strong> : 15 utilisateurs avec mot de passe temporaire</li>
+                            <li><strong>create_groups.ps1</strong> : Création et affectation aux groupes</li>
+                            <li><strong>verify.ps1</strong> : Rapport de contrôle complet</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Script create_users.ps1 (extrait)</div>
+                            <pre><code>$users = @(
+    @{Name="Dupont"; OU="Direction"},
+    @{Name="Martin"; OU="Tech"}
+)
+
+foreach ($user in $users) {
+    New-ADUser -Name $user.Name `
+               -Path "OU=$($user.OU),DC=pme,DC=local" `
+               -AccountPassword (ConvertTo-SecureString "Bienvenue@2024!" -AsPlainText -Force) `
+               -ChangePasswordAtLogon $true
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>Stratégies de Groupe (GPO)</h3>
+                        <ul>
+                            <li>Mot de passe : 10 caractères min, complexité, expiration 90j</li>
+                            <li>Verrouillage : après 5 tentatives (30 min)</li>
+                            <li>Session : verrouillage auto après 10 min d'inactivité</li>
+                            <li>Fond d'écran entreprise déployé</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Politique de mot de passe</div>
+                            <pre><code># Configuration GPO Password Policy
+Minimum password length: 10
+Password must meet complexity requirements: Enabled
+Maximum password age: 90 days
+Account lockout threshold: 5 attempts
+Account lockout duration: 30 minutes</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section highlight">
+                        <h3>Résultats</h3>
+                        <p>Tous les scripts fonctionnent correctement et les GPO sont appliquées sur les postes clients</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Sauvegarde -->
+        <div class="slide" id="slide-4">
+            <div class="slide-content">
+                <h2>Personne 4 - Serveur de Sauvegarde</h2>
+                <p class="role-badge">Rôle : Protection et restauration des données</p>
+
+                <div class="content-sections">
+                    <div class="section">
+                        <h3>Architecture</h3>
+                        <div class="backup-flow">
+                            <div class="flow-item">
+                                <div class="flow-title">srv-linux</div>
+                                <div class="flow-ip">192.168.1.20</div>
+                            </div>
+                            <div class="flow-arrow"></div>
+                            <div class="flow-item">
+                                <div class="flow-title">srv-backup</div>
+                                <div class="flow-ip">192.168.1.30</div>
+                            </div>
+                        </div>
+                        <p style="text-align: center; margin-top: 1rem; color: #666;">Protocole : SSH + rsync</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>Tâches réalisées</h3>
+                        <ul>
+                            <li>VM Ubuntu Server avec IP statique</li>
+                            <li>Authentification SSH par clé (sans mot de passe)</li>
+                            <li>Script backup.sh : sauvegarde quotidienne à 2h00 (Cron)</li>
+                            <li>Conservation : 30 jours avec journaux</li>
+                            <li>Script restore.sh : restauration par date</li>
+                        </ul>
+                        
+                        <div class="code-block">
+                            <div class="code-header">Script backup.sh</div>
+                            <pre><code>#!/bin/bash
+DATE=$(date +%Y%m%d)
+BACKUP_DIR="/backups/$DATE"
+LOG_FILE="/var/log/backup.log"
+
+mkdir -p $BACKUP_DIR
+rsync -avz -e ssh user@192.168.1.20:/data/ $BACKUP_DIR/ >> $LOG_FILE 2>&1
+
+# Suppression des sauvegardes > 30 jours
+find /backups -type d -mtime +30 -exec rm -rf {} \;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section results">
+                        <h3>Résultats obtenus</h3>
+                        <div class="results-grid">
+                            <div class="result-item">Sauvegarde automatique fonctionnelle</div>
+                            <div class="result-item">SSH sécurisé par clé</div>
+                            <div class="result-item">Journalisation complète</div>
+                            <div class="result-item">Restauration testée avec succès</div>
+                        </div>
+                        
+                        <div class="code-block" style="margin-top: 1.5rem;">
+                            <div class="code-header">Tâche Cron (crontab)</div>
+                            <pre><code># Sauvegarde quotidienne à 2h00
+0 2 * * * /usr/local/bin/backup.sh</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Contrôles de navigation -->
+    <div class="navigation-controls">
+        <button class="nav-control prev" id="prevBtn">Précédent</button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">5</span>
+        </div>
+        <button class="nav-control next" id="nextBtn">Suivant</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
